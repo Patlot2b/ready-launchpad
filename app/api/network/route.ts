@@ -9,7 +9,18 @@ export async function GET() {
   }
 
   try {
-    const chainResponse = await fetch(rpc, {\n      method: "POST",\n      headers: { "content-type": "application/json" },\n      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_chainId", params: [] }),\n      cache: "no-store",\n      signal: AbortSignal.timeout(8000),\n    });\n    if (!chainResponse.ok) throw new Error(`RPC returned HTTP ${chainResponse.status}`);\n    const chainPayload = await chainResponse.json() as { result?: string };\n    if (chainPayload.result?.toLowerCase() !== "0x164ce") throw new Error(`Wrong RPC chain: ${chainPayload.result || "unknown"}`);\n\n    const response = await fetch(rpc, {
+    const chainResponse = await fetch(rpc, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_chainId", params: [] }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!chainResponse.ok) throw new Error(`RPC returned HTTP ${chainResponse.status}`);
+    const chainPayload = await chainResponse.json() as { result?: string };
+    if (chainPayload.result?.toLowerCase() !== "0x164ce") throw new Error(`Wrong RPC chain: ${chainPayload.result || "unknown"}`);
+
+    const response = await fetch(rpc, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_blockNumber", params: [] }),
