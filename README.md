@@ -25,7 +25,7 @@ The SDK's `auto-route` label does not imply native-asset or aggregation-router s
 
 ## Wallet and launch form
 
-The interface supports injected-wallet connection for GIWA Sepolia. The launch preview uploads PNG, JPG, or WEBP images (up to 5 MB) to Pinata's public IPFS network through a server-side API route. The browser never receives the Pinata JWT. The endpoint checks the same-origin request, MIME type and file signature, and applies a persistent limit of 10 uploads per IP per hour using Upstash Redis. Token deployment remains disabled until the deployment and Config checks are complete. The uploaded CID is shown in the preview; token metadata persistence will be connected as part of the later launch workflow.
+The interface supports injected-wallet connection for GIWA Sepolia. The launch preview uploads PNG, JPG, or WEBP images (up to 4 MB) to Pinata's public IPFS network through a server-side API route. The browser never receives the Pinata JWT. The endpoint checks the same-origin request, MIME type and file signature, and applies a persistent limit of 10 uploads per IP per hour using Upstash Redis. Token deployment remains disabled until the deployment and Config checks are complete. The uploaded CID is shown in the preview; token metadata persistence will be connected as part of the later launch workflow.
 
 ## Pinata image upload setup
 
