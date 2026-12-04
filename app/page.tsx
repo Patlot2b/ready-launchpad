@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import ConfigLookup from "@/components/config-lookup";
 import TokenLookup from "@/components/token-lookup";
-import ContractWatchlist from "@/components/contract-watchlist";
 import LaunchIndex from "@/components/launch-index";
 import {
   ArrowDownRight, ArrowUpRight, Bell, ChevronDown, CircleHelp, Compass,
@@ -35,6 +34,9 @@ export default function Home() {
   const [active, setActive] = useState("Explore");
   const [query, setQuery] = useState("");
   const [showLaunch, setShowLaunch] = useState(false);
+  const [tokenImage, setTokenImage] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState("");
+  const [imageError, setImageError] = useState("");
   const [mobileMenu, setMobileMenu] = useState(false);
   const [copied, setCopied] = useState("");
   const [account, setAccount] = useState("");
@@ -42,6 +44,13 @@ export default function Home() {
   const [walletError, setWalletError] = useState("");
   const [walletChain, setWalletChain] = useState<number | null>(null);
   const [network, setNetwork] = useState<{ ok: boolean; block: string; error?: string } | null>(null);
+
+  useEffect(() => {
+    if (!tokenImage) { setImagePreview(""); return; }
+    const previewUrl = URL.createObjectURL(tokenImage);
+    setImagePreview(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [tokenImage]);
 
   useEffect(() => {
     let alive = true;
@@ -137,7 +146,6 @@ export default function Home() {
 
           <ConfigLookup />
           <TokenLookup />
-          <ContractWatchlist />
           <LaunchIndex />
 
           <section className="tokens-section" id="trending">
@@ -152,7 +160,7 @@ export default function Home() {
         </div>
       </section>
 
-      {showLaunch && <div className="modal-backdrop" onClick={() => setShowLaunch(false)}><section className="launch-modal" onClick={(e) => e.stopPropagation()}><button className="modal-close icon-button" onClick={() => setShowLaunch(false)} aria-label="Close"><X size={19} /></button><div className="modal-icon"><Sparkles size={22} /></div><div className="eyebrow"><span className="eyebrow-line" /> CREATE SOMETHING NEW</div><h2>Launch your token</h2><p>Get ready to introduce your project to the GIWA community.</p><div className="form-field"><label htmlFor="token-name">Token name</label><input id="token-name" placeholder="e.g. My Awesome Project" /></div><div className="form-field"><label htmlFor="token-symbol">Token symbol</label><input id="token-symbol" placeholder="e.g. MAP" /></div><div className="form-field"><label htmlFor="token-description">Project description</label><textarea id="token-description" placeholder="What are you building?" rows={3} /></div><div className="notice-box"><ShieldCheck size={17} /><span>Token deployment is not enabled yet. This form is a preview only. No launch transaction is submitted until deployment and Config checks pass.</span></div><button className="primary-button full-button" disabled>Coming soon <ArrowUpRight size={15} /></button></section></div>}
+      {showLaunch && <div className="modal-backdrop" onClick={() => setShowLaunch(false)}><section className="launch-modal" onClick={(e) => e.stopPropagation()}><button className="modal-close icon-button" onClick={() => setShowLaunch(false)} aria-label="Close"><X size={19} /></button><div className="modal-icon"><Sparkles size={22} /></div><div className="eyebrow"><span className="eyebrow-line" /> CREATE SOMETHING NEW</div><h2>Launch your token</h2><p>Get ready to introduce your project to the GIWA community.</p><div className="form-field"><label htmlFor="token-name">Token name</label><input id="token-name" placeholder="e.g. My Awesome Project" /></div><div className="form-field"><label htmlFor="token-symbol">Token symbol</label><input id="token-symbol" placeholder="e.g. MAP" /></div><div className="form-field"><label htmlFor="token-description">Project description</label><textarea id="token-description" placeholder="What are you building?" rows={3} /></div><div className="form-field"><label htmlFor="token-image">Token image / logo</label><div className="image-upload-field"><input id="token-image" type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => { const file = e.target.files?.[0] || null; if (file && file.size > 5 * 1024 * 1024) { setImageError("Ukuran gambar maksimal 5 MB."); setTokenImage(null); e.currentTarget.value = ""; return; } setImageError(""); setTokenImage(file); }} /><span className="image-upload-hint">PNG, JPG, atau WEBP · Maks. 5 MB</span></div>{imageError && <span className="form-error" role="alert">{imageError}</span>}{imagePreview && <div className="token-image-preview"><img src={imagePreview} alt="Preview logo token" /><span>Image preview</span></div>}</div><div className="notice-box"><ShieldCheck size={17} /><span>Token deployment is not enabled yet. This form is a preview only. No launch transaction is submitted until deployment and Config checks pass.</span></div><button className="primary-button full-button" disabled>Coming soon <ArrowUpRight size={15} /></button></section></div>}
     </main>
   );
 }
