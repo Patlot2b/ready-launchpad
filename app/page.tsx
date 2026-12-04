@@ -7,7 +7,9 @@ import {
   ShieldCheck, Sparkles, TrendingUp, Wallet, X
 } from "lucide-react";
 
-declare global { interface Window { ethereum?: { request: (args: { method: string; params?: unknown[] }) => Promise<unknown>; on?: (event: string, listener: (...args: unknown[]) => void) => void; removeListener?: (event: string, listener: (...args: unknown[]) => void) => void } } }\n\ntype Token = {
+declare global { interface Window { ethereum?: { request: (args: { method: string; params?: unknown[] }) => Promise<unknown>; on?: (event: string, listener: (...args: unknown[]) => void) => void; removeListener?: (event: string, listener: (...args: unknown[]) => void) => void } } }
+
+type Token = {
   name: string; symbol: string; address: string; description: string;
   price: string; change: string; marketCap: string; progress: number;
   raised: string; status: "Trending" | "New" | "Near Graduation" | "Graduated";
@@ -30,7 +32,49 @@ export default function Home() {
   const [query, setQuery] = useState("");
   const [showLaunch, setShowLaunch] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
-  const [copied, setCopied] = useState("");\n  const [account, setAccount] = useState("");\n  const [walletBusy, setWalletBusy] = useState(false);\n  const [walletError, setWalletError] = useState("");\n  const [walletChain, setWalletChain] = useState<number | null>(null);\n  const [network, setNetwork] = useState<{ ok: boolean; block: string; error?: string } | null>(null);\n\n  useEffect(() => {\n    let alive = true;\n    fetch("/api/network").then((r) => r.json()).then((data) => { if (alive) setNetwork(data); }).catch(() => { if (alive) setNetwork({ ok: false, block: "—", error: "RPC unavailable" }); });\n    const provider = window.ethereum;\n    if (!provider) return () => { alive = false; };\n    const onAccounts = (value: unknown) => setAccount(Array.isArray(value) && typeof value[0] === "string" ? value[0] : "");\n    const onChain = (value: unknown) => setWalletChain(typeof value === "string" ? Number.parseInt(value, 16) : null);\n    provider.request({ method: "eth_accounts" }).then(onAccounts).catch(() => {});\n    provider.request({ method: "eth_chainId" }).then(onChain).catch(() => {});\n    provider.on?.("accountsChanged", onAccounts);\n    provider.on?.("chainChanged", onChain);\n    return () => { alive = false; provider.removeListener?.("accountsChanged", onAccounts); provider.removeListener?.("chainChanged", onChain); };\n  }, []);\n\n  async function connectWallet() {\n    const provider = window.ethereum;\n    if (!provider) { setWalletError("Wallet EVM tidak ditemukan. Buka READY melalui browser wallet seperti MetaMask."); return; }\n    setWalletBusy(true); setWalletError("");\n    try {\n      const accounts = await provider.request({ method: "eth_requestAccounts" }) as string[];\n      const chainHex = await provider.request({ method: "eth_chainId" }) as string;\n      let chain = Number.parseInt(chainHex, 16);\n      if (chain !== 91342) {\n        try { await provider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x164ce" }] }); }\n        catch (switchError) {\n          const code = (switchError as { code?: number }).code;\n          if (code !== 4902) throw switchError;\n          await provider.request({ method: "wallet_addEthereumChain", params: [{ chainId: "0x164ce", chainName: "GIWA Sepolia", nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 }, rpcUrls: ["https://sepolia-rpc.giwa.io"], blockExplorerUrls: ["https://sepolia-explorer.giwa.io"] }] });\n        }\n        chain = 91342;\n      }\n      setAccount(accounts[0] || ""); setWalletChain(chain);\n    } catch (error) { setWalletError(error instanceof Error ? error.message : "Koneksi wallet gagal."); }\n    finally { setWalletBusy(false); }\n  }\n  const shortAccount = account ? `${account.slice(0, 6)}…${account.slice(-4)}` : "";
+  const [copied, setCopied] = useState("");
+  const [account, setAccount] = useState("");
+  const [walletBusy, setWalletBusy] = useState(false);
+  const [walletError, setWalletError] = useState("");
+  const [walletChain, setWalletChain] = useState<number | null>(null);
+  const [network, setNetwork] = useState<{ ok: boolean; block: string; error?: string } | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/network").then((r) => r.json()).then((data) => { if (alive) setNetwork(data); }).catch(() => { if (alive) setNetwork({ ok: false, block: "—", error: "RPC unavailable" }); });
+    const provider = window.ethereum;
+    if (!provider) return () => { alive = false; };
+    const onAccounts = (value: unknown) => setAccount(Array.isArray(value) && typeof value[0] === "string" ? value[0] : "");
+    const onChain = (value: unknown) => setWalletChain(typeof value === "string" ? Number.parseInt(value, 16) : null);
+    provider.request({ method: "eth_accounts" }).then(onAccounts).catch(() => {});
+    provider.request({ method: "eth_chainId" }).then(onChain).catch(() => {});
+    provider.on?.("accountsChanged", onAccounts);
+    provider.on?.("chainChanged", onChain);
+    return () => { alive = false; provider.removeListener?.("accountsChanged", onAccounts); provider.removeListener?.("chainChanged", onChain); };
+  }, []);
+
+  async function connectWallet() {
+    const provider = window.ethereum;
+    if (!provider) { setWalletError("Wallet EVM tidak ditemukan. Buka READY melalui browser wallet seperti MetaMask."); return; }
+    setWalletBusy(true); setWalletError("");
+    try {
+      const accounts = await provider.request({ method: "eth_requestAccounts" }) as string[];
+      const chainHex = await provider.request({ method: "eth_chainId" }) as string;
+      let chain = Number.parseInt(chainHex, 16);
+      if (chain !== 91342) {
+        try { await provider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x164ce" }] }); }
+        catch (switchError) {
+          const code = (switchError as { code?: number }).code;
+          if (code !== 4902) throw switchError;
+          await provider.request({ method: "wallet_addEthereumChain", params: [{ chainId: "0x164ce", chainName: "GIWA Sepolia", nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 }, rpcUrls: ["https://sepolia-rpc.giwa.io"], blockExplorerUrls: ["https://sepolia-explorer.giwa.io"] }] });
+        }
+        chain = 91342;
+      }
+      setAccount(accounts[0] || ""); setWalletChain(chain);
+    } catch (error) { setWalletError(error instanceof Error ? error.message : "Koneksi wallet gagal."); }
+    finally { setWalletBusy(false); }
+  }
+  const shortAccount = account ? `${account.slice(0, 6)}…${account.slice(-4)}` : "";
 
   const visibleTokens = useMemo(() => tokens.filter((token) => {
     const matchesFilter = active === "Explore" || token.status === active;
@@ -78,7 +122,9 @@ export default function Home() {
             <div className="hero-glow" />
           </section>
 
-          {walletError && <div className="wallet-error" role="status">{walletError}</div>}\n          {account && <div className={`wallet-banner ${walletChain === 91342 ? "wallet-good" : "wallet-bad"}`}><ShieldCheck size={15} /> Wallet {shortAccount} · {walletChain === 91342 ? "GIWA Sepolia connected" : `Wrong network (chain ${walletChain ?? "unknown"})`}</div>}\n          <section className="stats-row">
+          {walletError && <div className="wallet-error" role="status">{walletError}</div>}
+          {account && <div className={`wallet-banner ${walletChain === 91342 ? "wallet-good" : "wallet-bad"}`}><ShieldCheck size={15} /> Wallet {shortAccount} · {walletChain === 91342 ? "GIWA Sepolia connected" : `Wrong network (chain ${walletChain ?? "unknown"})`}</div>}
+          <section className="stats-row">
             <div className="stat-card"><span className="stat-label">TOTAL PROJECTS</span><strong>1,284</strong><span className="stat-note"><ArrowUpRight size={13} /> Ecosystem activity</span></div>
             <div className="stat-card"><span className="stat-label">TOTAL LIQUIDITY</span><strong>$2.48M</strong><span className="stat-note"><ArrowUpRight size={13} /> Across the launchpad</span></div>
             <div className="stat-card"><span className="stat-label">24H VOLUME</span><strong>$384.2K</strong><span className="stat-note"><ArrowUpRight size={13} /> Testnet overview</span></div>
