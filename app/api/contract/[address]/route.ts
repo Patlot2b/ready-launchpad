@@ -9,6 +9,7 @@ import {
   verifyAmmoraV4CoreAtBlock,
 } from "@ammora-protocol/sdk";
 import { giwaSepolia } from "@/lib/chain";
+import { classifyContract, getBytecodeBytes } from "@/lib/contract-classification.mjs";
 
 export const dynamic = "force-dynamic";
 const CONFIRMATIONS = BigInt(12);
@@ -47,8 +48,8 @@ export async function GET(_request: Request, context: { params: Promise<{ addres
     const code = await client.getBytecode({ address, blockNumber: snapshotBlock });
     if (!code || code === "0x") {
       return NextResponse.json({
-        chainId, address, contract: false, classification: "externally-owned-account",
-        erc20: null, ammoraCurve: null, bytecodeBytes: 0, bytecodeHash: null,
+        chainId, address, contract: false, classification: classifyContract({ hasBytecode: false, hasAmmoraCurve: false, erc20Compatible: false }),
+        erc20: null, ammoraCurve: null, bytecodeBytes: getBytecodeBytes(code), bytecodeHash: null,
         snapshotBlock: snapshotBlock.toString(), snapshotHash: block.hash,
         confirmations: Number(CONFIRMATIONS),
         verification: "Tidak ada bytecode pada snapshot ini. Alamat diklasifikasikan sebagai EOA/non-contract pada blok tersebut; ini tidak membuktikan hubungan kepemilikan.",
@@ -78,10 +79,14 @@ export async function GET(_request: Request, context: { params: Promise<{ addres
       }
     } catch { ammoraCurve = null; }
 
-    const classification = ammoraCurve ? "ammora-v4-registered-curve" : erc20 ? "erc20-compatible" : "unclassified-contract";
+    const classification = classifyContract({
+      hasBytecode: true,
+      hasAmmoraCurve: ammoraCurve !== null,
+      erc20Compatible: erc20 !== null,
+    });
     return NextResponse.json({
       chainId, address, contract: true, classification, erc20, ammoraCurve,
-      bytecodeBytes: (code.length - 2) / 2, bytecodeHash: keccak256(code),
+      bytecodeBytes: getBytecodeBytes(code), bytecodeHash: keccak256(code),
       snapshotBlock: snapshotBlock.toString(), snapshotHash: block.hash,
       confirmations: Number(CONFIRMATIONS),
       verification: "Klasifikasi berdasarkan pembacaan onchain pada snapshot terkonfirmasi. ERC-20-compatible tidak membuktikan keamanan atau audit; curve hanya ditandai Ammora V4 jika core lolos verifikasi SDK dan LaunchFactory mengembalikan token non-zero.",
