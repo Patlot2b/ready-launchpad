@@ -50,13 +50,13 @@ export default function ContractWatchlist() {
   async function inspectAll() {
     setLoading("ALL");
     setErrors({});
-    const checks = await Promise.all(contracts.map(async (address) => {
-      try { return { address, data: await fetchInspection(address), error: "" }; }
-      catch (error) { return { address, data: null, error: error instanceof Error ? error.message : "Contract inspection gagal." }; }
-    }));
     const nextResults: Record<string, ReadResult> = {};
     const nextErrors: Record<string, string> = {};
-    for (const check of checks) {
+    // Sequential RPC reads reduce the chance of rate limiting on the public testnet endpoint.
+    for (const address of contracts) {
+      let check: { address: string; data: ReadResult | null; error: string };
+      try { check = { address, data: await fetchInspection(address), error: "" }; }
+      catch (error) { check = { address, data: null, error: error instanceof Error ? error.message : "Contract inspection gagal." }; }
       if (check.data) nextResults[check.address] = check.data;
       else nextErrors[check.address] = check.error;
     }
