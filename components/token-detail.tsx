@@ -33,7 +33,7 @@ export default function TokenDetail({ address }: { address: string }) {
       <header className="market-header">
         <a className="market-brand" href="/"><span className="market-brand-icon">R</span> READY<span className="market-brand-light">PAD</span></a>
         <nav className="market-nav"><a href="/">Explore</a><a href="/#trending">Portfolio</a><a href="/#trending">Analytics</a><a href="https://docs.ammora.org/" target="_blank" rel="noreferrer">More <ChevronDown size={13}/></a></nav>
-        <div className="market-header-actions"><a className="market-search" href="/#trending"><Search size={15}/> Search tokens</a><a className="market-create" href="/#launch">＋ Create</a><span className="market-network"><i/> GIWA Sepolia</span></div>
+        <div className="market-header-actions"><a className="market-search" href="/#trending"><Search size={15}/> Search tokens</a><a className="market-create" href="/launch">＋ Create</a><span className="market-network"><i/> GIWA Sepolia</span></div>
       </header>
 
       <div className="market-content">
