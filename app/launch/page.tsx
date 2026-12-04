@@ -1,3 +1,4 @@
+import "./launch.css";
 "use client";
 
 import { useState } from "react";
