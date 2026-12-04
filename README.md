@@ -19,11 +19,15 @@ npm run dev
 
 ## Important integration gate
 
-The app now includes read-only Ammora Config inspection, ERC-20 token inspection, and a paginated LaunchFactory receipt indexer. The indexer uses the SDK 0.3.9 `giwaSepoliaAutoRouteDeployment` catalog and `parseAmmoraV4LaunchCreatedReceipt`; it only lists successful canonical receipts at a 12-block confirmation depth. It scans 500-block pages and requires the verified LaunchFactory deployment start block as input. Do not guess this block or use the affected Config 6 identified in the official guide. Keep signer secrets out of the frontend and repository; wallet users must approve transactions themselves.
+The app includes read-only Ammora Config inspection, ERC-20 token inspection, and a paginated LaunchFactory receipt indexer. The indexer uses the SDK 0.3.9 `giwaSepoliaAutoRouteDeployment` catalog and `parseAmmoraV4LaunchCreatedReceipt`; it only lists successful canonical receipts at a 12-block confirmation depth. It scans 500-block pages and requires the verified LaunchFactory deployment start block as input. Do not guess this block or use the affected Config 6 identified in the official guide. Keep signer secrets out of the frontend and repository; wallet users must approve transactions themselves.
 
 The SDK's `auto-route` label does not imply native-asset or aggregation-router support. Follow the official guide's ERC-20 quote-asset path and explicit deployment generation.
 
-## Launch indexer setup\n\nFor a persistent default cursor, set `GIWA_LAUNCH_START_BLOCK` on the server to the independently verified deployment block of the SDK-catalogued auto-route LaunchFactory. The Launch directory also accepts a start block/cursor in the UI for manual scanning. It scans at most 500 blocks per request and returns the next cursor; configure a dedicated RPC because public endpoints may rate-limit historical log queries.\n\n## Network and wallet
+## Launch indexer setup
+
+For a persistent default cursor, set `GIWA_LAUNCH_START_BLOCK` on the server to the independently verified deployment block of the SDK-catalogued auto-route LaunchFactory. Leave the Launch directory cursor empty to use this server setting, or enter a block manually for a bounded scan. It scans at most 500 blocks per request and returns the next cursor; configure a dedicated RPC because public endpoints may rate-limit historical log queries.
+
+## Network and wallet
 
 The app can connect to an injected EVM wallet, request GIWA Sepolia (chain ID 91342), and show a read-only RPC health check. The official public RPC is rate-limited and intended for development only. Configure a dedicated RPC for production.
 
