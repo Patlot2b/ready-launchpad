@@ -40,15 +40,19 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     await verifyAmmoraV4CoreAtBlock(client, CORE, snapshotBlock);
     const entry = await getAmmoraV4ConfigAtBlock(client, LAUNCH.configRegistry, BigInt(id), snapshotBlock);
     const quarantined = BigInt(id) === BigInt(6);
+    const compounding = Number(entry.config.migrationMode) === 1;
+    const notice = quarantined
+      ? "Config 6 is quarantined for new launches. Do not use it as a launch template."
+      : compounding
+        ? "This Config uses Compounding graduation (migrationMode 1), not Concentrated. It requires a separate review of complete compounding economics, derived base/quote reserves, leftover handling, LP compounding policy and its claim path. Registry enabled status is not graduation-safety approval. Read-only inspection only; launch execution remains disabled."
+        : "A readable Config is not automatically qualified for launch. Review all economics and graduation reserves, including derived base inventory when migrationBaseThreshold is zero, before any use.";
     return NextResponse.json({
       chainId, generation: "auto-route", registry: LAUNCH.configRegistry, configId: id,
       snapshotBlock: snapshotBlock.toString(), enabled: entry.enabled,
       configHash: entry.configHash, config: jsonSafe(entry.config), segments: jsonSafe(entry.segments),
       safety: {
         launchExecutionEnabled: false, coreVerifiedAtSnapshot: true, quarantined,
-        notice: quarantined
-          ? "Config 6 is quarantined for new launches. Do not use it as a launch template."
-          : "A readable Config is not automatically qualified for launch. Review all economics and graduation reserves before any use.",
+        notice,
       },
     }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
