@@ -1,13 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowDownRight, ArrowUpRight, Bell, ChevronDown, CircleHelp, Compass,
   Copy, ExternalLink, Flame, Globe2, LayoutGrid, Menu, Plus, Search,
   ShieldCheck, Sparkles, TrendingUp, Wallet, X
 } from "lucide-react";
 
-type Token = {
+declare global { interface Window { ethereum?: { request: (args: { method: string; params?: unknown[] }) => Promise<unknown>; on?: (event: string, listener: (...args: unknown[]) => void) => void; removeListener?: (event: string, listener: (...args: unknown[]) => void) => void } } }\n\ntype Token = {
   name: string; symbol: string; address: string; description: string;
   price: string; change: string; marketCap: string; progress: number;
   raised: string; status: "Trending" | "New" | "Near Graduation" | "Graduated";
@@ -30,7 +30,7 @@ export default function Home() {
   const [query, setQuery] = useState("");
   const [showLaunch, setShowLaunch] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
-  const [copied, setCopied] = useState("");
+  const [copied, setCopied] = useState("");\n  const [account, setAccount] = useState("");\n  const [walletBusy, setWalletBusy] = useState(false);\n  const [walletError, setWalletError] = useState("");\n  const [walletChain, setWalletChain] = useState<number | null>(null);\n  const [network, setNetwork] = useState<{ ok: boolean; block: string; error?: string } | null>(null);\n\n  useEffect(() => {\n    let alive = true;\n    fetch("/api/network").then((r) => r.json()).then((data) => { if (alive) setNetwork(data); }).catch(() => { if (alive) setNetwork({ ok: false, block: "—", error: "RPC unavailable" }); });\n    const provider = window.ethereum;\n    if (!provider) return () => { alive = false; };\n    const onAccounts = (value: unknown) => setAccount(Array.isArray(value) && typeof value[0] === "string" ? value[0] : "");\n    const onChain = (value: unknown) => setWalletChain(typeof value === "string" ? Number.parseInt(value, 16) : null);\n    provider.request({ method: "eth_accounts" }).then(onAccounts).catch(() => {});\n    provider.request({ method: "eth_chainId" }).then(onChain).catch(() => {});\n    provider.on?.("accountsChanged", onAccounts);\n    provider.on?.("chainChanged", onChain);\n    return () => { alive = false; provider.removeListener?.("accountsChanged", onAccounts); provider.removeListener?.("chainChanged", onChain); };\n  }, []);\n\n  async function connectWallet() {\n    const provider = window.ethereum;\n    if (!provider) { setWalletError("Wallet EVM tidak ditemukan. Buka READY melalui browser wallet seperti MetaMask."); return; }\n    setWalletBusy(true); setWalletError("");\n    try {\n      const accounts = await provider.request({ method: "eth_requestAccounts" }) as string[];\n      const chainHex = await provider.request({ method: "eth_chainId" }) as string;\n      let chain = Number.parseInt(chainHex, 16);\n      if (chain !== 91342) {\n        try { await provider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x1649e" }] }); }\n        catch (switchError) {\n          const code = (switchError as { code?: number }).code;\n          if (code !== 4902) throw switchError;\n          await provider.request({ method: "wallet_addEthereumChain", params: [{ chainId: "0x1649e", chainName: "GIWA Sepolia", nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 }, rpcUrls: ["https://sepolia-rpc.giwa.io"], blockExplorerUrls: ["https://sepolia-explorer.giwa.io"] }] });\n        }\n        chain = 91342;\n      }\n      setAccount(accounts[0] || ""); setWalletChain(chain);\n    } catch (error) { setWalletError(error instanceof Error ? error.message : "Koneksi wallet gagal."); }\n    finally { setWalletBusy(false); }\n  }\n  const shortAccount = account ? `${account.slice(0, 6)}…${account.slice(-4)}` : "";
 
   const visibleTokens = useMemo(() => tokens.filter((token) => {
     const matchesFilter = active === "Explore" || token.status === active;
@@ -68,7 +68,7 @@ export default function Home() {
         <header className="topbar">
           <button className="mobile-toggle icon-button" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle menu"><Menu size={20} /></button>
           <div className="breadcrumb">Workspace <span>/</span> <strong>Explore</strong></div>
-          <div className="top-actions"><span className="network-status"><span className="live-dot" /> Testnet</span><button className="icon-button" aria-label="Notifications"><Bell size={18} /></button><button className="wallet-button" onClick={() => alert("Wallet connection will be enabled in a later integration phase.")}><Wallet size={16} /> Connect wallet</button></div>
+          <div className="top-actions"><span className="network-status"><span className={network?.ok ? "live-dot" : "warning-dot"} /> {network?.ok ? "GIWA online" : "Checking RPC"}</span><button className="icon-button" aria-label="Notifications"><Bell size={18} /></button><button className="wallet-button" onClick={connectWallet} disabled={walletBusy}><Wallet size={16} /> {walletBusy ? "Connecting…" : account ? shortAccount : "Connect wallet"}</button></div>
         </header>
 
         <div className="content-wrap">
@@ -78,11 +78,11 @@ export default function Home() {
             <div className="hero-glow" />
           </section>
 
-          <section className="stats-row">
+          {walletError && <div className="wallet-error" role="status">{walletError}</div>}\n          {account && <div className={`wallet-banner ${walletChain === 91342 ? "wallet-good" : "wallet-bad"}`}><ShieldCheck size={15} /> Wallet {shortAccount} · {walletChain === 91342 ? "GIWA Sepolia connected" : `Wrong network (chain ${walletChain ?? "unknown"})`}</div>}\n          <section className="stats-row">
             <div className="stat-card"><span className="stat-label">TOTAL PROJECTS</span><strong>1,284</strong><span className="stat-note"><ArrowUpRight size={13} /> Ecosystem activity</span></div>
             <div className="stat-card"><span className="stat-label">TOTAL LIQUIDITY</span><strong>$2.48M</strong><span className="stat-note"><ArrowUpRight size={13} /> Across the launchpad</span></div>
             <div className="stat-card"><span className="stat-label">24H VOLUME</span><strong>$384.2K</strong><span className="stat-note"><ArrowUpRight size={13} /> Testnet overview</span></div>
-            <div className="stat-card stat-network"><span className="stat-label">NETWORK STATUS</span><strong><span className="live-dot" /> Operational</strong><span className="stat-note">GIWA Sepolia · Chain ID 91342</span></div>
+            <div className="stat-card stat-network"><span className="stat-label">NETWORK STATUS</span><strong><span className={network?.ok ? "live-dot" : "warning-dot"} /> {network?.ok ? "Operational" : "Checking"}</strong><span className="stat-note">{network?.ok ? `Block #${network.block}` : network?.error || "GIWA Sepolia · Chain ID 91342"}</span></div>
           </section>
 
           <section className="tokens-section" id="trending">
@@ -90,14 +90,14 @@ export default function Home() {
             <div className="filter-row"><div className="filter-tabs">{filters.map((filter) => <button key={filter} onClick={() => setActive(filter)} className={active === filter ? "filter active-filter" : "filter"}>{filter === "Trending" && <Flame size={14} />}{filter}</button>)}</div><button className="sort-button">Recently added <ChevronDown size={14} /></button></div>
             <div className="token-grid">{visibleTokens.map((token) => <article className="token-card" key={token.symbol}><div className="token-card-top"><div className={`token-avatar ${token.color}`}>{token.initials}<span className="avatar-spark">✦</span></div><div className="token-heading"><h3>{token.name}</h3><span>{token.symbol} <span className="token-separator">·</span> {token.address}</span></div><button className="copy-button" onClick={() => copyAddress(token.address)} aria-label="Copy token address"><Copy size={14} />{copied === token.address ? "Copied" : ""}</button></div><p className="token-description">{token.description}</p><div className="token-metrics"><div><span>PRICE</span><strong>{token.price}</strong></div><div><span>24H CHANGE</span><strong className="positive">{token.change} <ArrowUpRight size={12} /></strong></div><div><span>MARKET CAP</span><strong>{token.marketCap}</strong></div></div><div className="progress-head"><span>Bonding progress</span><strong>{token.progress}%</strong></div><div className="progress-track"><div className="progress-fill" style={{ width: `${token.progress}%` }} /></div><div className="token-card-bottom"><span className={`status-tag ${token.status.toLowerCase().replaceAll(" ", "-")}`}>{token.status}</span><span>{token.raised} raised</span></div></article>)}</div>
             {visibleTokens.length === 0 && <div className="empty-state"><Search size={25} /><strong>No tokens found</strong><span>Try another search or choose a different category.</span></div>}
-            <div className="disclaimer"><ShieldCheck size={15} /><span>Preview interface · Token metrics shown are illustrative demo data and are not live market information.</span></div>
+            <div className="disclaimer"><ShieldCheck size={15} /><span>Preview interface · Token cards and market figures are sample data, not live blockchain listings. Wallet connection is active; token launch and trading remain disabled.</span></div>
           </section>
 
           <footer className="page-footer"><a className="footer-brand" href="#">READY<span>.</span></a><span>Built for the GIWA ecosystem</span><a href="https://docs.ammora.org/" target="_blank" rel="noreferrer">Ammora docs <ArrowUpRight size={13} /></a></footer>
         </div>
       </section>
 
-      {showLaunch && <div className="modal-backdrop" onClick={() => setShowLaunch(false)}><section className="launch-modal" onClick={(e) => e.stopPropagation()}><button className="modal-close icon-button" onClick={() => setShowLaunch(false)} aria-label="Close"><X size={19} /></button><div className="modal-icon"><Sparkles size={22} /></div><div className="eyebrow"><span className="eyebrow-line" /> CREATE SOMETHING NEW</div><h2>Launch your token</h2><p>Get ready to introduce your project to the GIWA community.</p><div className="form-field"><label htmlFor="token-name">Token name</label><input id="token-name" placeholder="e.g. My Awesome Project" /></div><div className="form-field"><label htmlFor="token-symbol">Token symbol</label><input id="token-symbol" placeholder="e.g. MAP" /></div><div className="form-field"><label htmlFor="token-description">Project description</label><textarea id="token-description" placeholder="What are you building?" rows={3} /></div><div className="notice-box"><ShieldCheck size={17} /><span>Token deployment is not enabled yet. This form is a UI preview; no wallet request or transaction will be sent.</span></div><button className="primary-button full-button" disabled>Coming soon <ArrowUpRight size={15} /></button></section></div>}
+      {showLaunch && <div className="modal-backdrop" onClick={() => setShowLaunch(false)}><section className="launch-modal" onClick={(e) => e.stopPropagation()}><button className="modal-close icon-button" onClick={() => setShowLaunch(false)} aria-label="Close"><X size={19} /></button><div className="modal-icon"><Sparkles size={22} /></div><div className="eyebrow"><span className="eyebrow-line" /> CREATE SOMETHING NEW</div><h2>Launch your token</h2><p>Get ready to introduce your project to the GIWA community.</p><div className="form-field"><label htmlFor="token-name">Token name</label><input id="token-name" placeholder="e.g. My Awesome Project" /></div><div className="form-field"><label htmlFor="token-symbol">Token symbol</label><input id="token-symbol" placeholder="e.g. MAP" /></div><div className="form-field"><label htmlFor="token-description">Project description</label><textarea id="token-description" placeholder="What are you building?" rows={3} /></div><div className="notice-box"><ShieldCheck size={17} /><span>Token deployment is not enabled yet. This form is a preview only. No launch transaction is submitted until deployment and Config checks pass.</span></div><button className="primary-button full-button" disabled>Coming soon <ArrowUpRight size={15} /></button></section></div>}
     </main>
   );
 }
