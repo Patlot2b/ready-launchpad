@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import ConfigLookup from "@/components/config-lookup";
 import TokenLookup from "@/components/token-lookup";
+import LaunchIndex from "@/components/launch-index";
 import {
   ArrowDownRight, ArrowUpRight, Bell, ChevronDown, CircleHelp, Compass,
   Copy, ExternalLink, Flame, Globe2, LayoutGrid, Menu, Plus, Search,
@@ -135,6 +136,7 @@ export default function Home() {
 
           <ConfigLookup />
           <TokenLookup />
+          <LaunchIndex />
 
           <section className="tokens-section" id="trending">
             <div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> FIND YOUR NEXT PROJECT</div><h2>Explore tokens</h2><p>Discover projects and track what&apos;s moving across the ecosystem.</p></div><div className="search-box"><Search size={17} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search tokens..." aria-label="Search tokens" /><kbd>⌘ K</kbd></div></div>
