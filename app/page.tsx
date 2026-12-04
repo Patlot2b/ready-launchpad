@@ -55,7 +55,7 @@ export default function Home() {
 
   async function connectWallet() {
     const provider = window.ethereum;
-    if (!provider) { setWalletError("Wallet EVM tidak ditemukan. Buka READY melalui browser wallet seperti MetaMask."); return; }
+    if (!provider) { setWalletError("No EVM wallet detected. Open READY in a wallet-enabled browser such as MetaMask."); return; }
     setWalletBusy(true); setWalletError("");
     try {
       const accounts = await provider.request({ method: "eth_requestAccounts" }) as string[];
