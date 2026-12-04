@@ -25,7 +25,7 @@ The SDK's `auto-route` label does not imply native-asset or aggregation-router s
 
 ## Contract watchlist
 
-The operator-provided owner label and three supplied contract addresses are shown in a read-only watchlist. Each address can be inspected individually or with **Inspect all**. The endpoint checks bytecode at a 12-confirmation GIWA Sepolia snapshot, attempts standard ERC-20 metadata/supply reads, and checks the SDK-verified V4 core plus LaunchFactory `tokenForCurve` mapping. Results are classified as an Ammora V4 registered curve, ERC-20-compatible, or unclassified. These are interface/registry checks only; they do not prove source verification, ownership, audit status, or security.
+The operator-provided owner label and three supplied contract addresses are shown in a read-only watchlist. **Inspect all** checks the owner address and three contracts sequentially to reduce RPC rate-limit pressure. The endpoint checks bytecode at a 12-confirmation GIWA Sepolia snapshot; an address without bytecode is classified as EOA/non-contract at that snapshot. For contracts, it attempts standard ERC-20 metadata/supply reads and checks the SDK-verified V4 core plus LaunchFactory `tokenForCurve` mapping. These are interface/registry checks only; they do not prove source verification, ownership, audit status, or security. EOA classification does not prove that the address owns any of the listed contracts.
 
 ## Launch indexer setup
 
