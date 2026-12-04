@@ -111,13 +111,11 @@ console.log(JSON.stringify({
     configId: entry.configId.toString(),
     enabled: entry.enabled,
     configHash: entry.configHash,
-    owner: entry.identity.owner,
-    feeClaimer: entry.identity.feeClaimer,
-    quoteToken: entry.config.quoteToken,
-    migrationMode: entry.config.migrationMode,
-    segments: entry.segments.length,
+    identity: entry.identity,
+    config: entry.config,
+    segments: entry.segments,
   })),
-}, null, 2));
+}, (_key, value) => typeof value === "bigint" ? value.toString() : value, 2));
 
 }
 
