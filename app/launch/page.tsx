@@ -1,5 +1,6 @@
-import "./launch.css";
 "use client";
+
+import "./launch.css";
 
 import { useState } from "react";
 import Link from "next/link";
