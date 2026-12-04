@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { createPublicClient, http } from "viem";
-import { getAmmoraV4ConfigAtBlock } from "@ammora-protocol/sdk";
+import { getAmmoraV4ConfigAtBlock, giwaSepoliaAutoRouteDeployment, giwaSepoliaAutoRoute, resolveAmmoraFinalizedHead, verifyAmmoraV4CoreAtBlock } from "@ammora-protocol/sdk";
 import { giwaSepolia } from "@/lib/chain";
 
 export const dynamic = "force-dynamic";
 
-const AUTO_ROUTE_REGISTRY = "0x6d043014972b87406C4757a5f2d655A24e0b0aF9" as const;
+const DEPLOYMENT = giwaSepoliaAutoRouteDeployment;
+const LAUNCH = DEPLOYMENT.contracts.launch;
+const CORE = { configRegistry: LAUNCH.configRegistry, launchFactory: LAUNCH.factory, graduationAdapter: LAUNCH.graduationAdapter, feePolicy: LAUNCH.feePolicy };
 
 function jsonSafe(value: unknown): unknown {
   return JSON.parse(JSON.stringify(value, (_key, item) =>
@@ -27,23 +29,23 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     if (chainId !== 91342) {
       return NextResponse.json({ error: `RPC chain mismatch: expected 91342, received ${chainId}.` }, { status: 502 });
     }
-    const registryCode = await client.getBytecode({ address: AUTO_ROUTE_REGISTRY });
+    if (DEPLOYMENT.chain.id !== 91342 || LAUNCH.protocolVersion !== 4) {
+      return NextResponse.json({ error: "SDK catalog is not the expected GIWA Sepolia V4 auto-route deployment." }, { status: 502 });
+    }
+    const registryCode = await client.getBytecode({ address: LAUNCH.configRegistry });
     if (!registryCode || registryCode === "0x") {
       return NextResponse.json({ error: "The configured auto-route Registry has no contract code at this RPC." }, { status: 502 });
     }
-    const latest = await client.getBlockNumber();
-    if (latest < BigInt(12)) {
-      return NextResponse.json({ error: "Not enough confirmed blocks for a stable read." }, { status: 503 });
-    }
-    const snapshotBlock = latest - BigInt(12);
-    const entry = await getAmmoraV4ConfigAtBlock(client, AUTO_ROUTE_REGISTRY, BigInt(id), snapshotBlock);
+    const snapshotBlock = await resolveAmmoraFinalizedHead([client], giwaSepoliaAutoRoute.finality);
+    await verifyAmmoraV4CoreAtBlock(client, CORE, snapshotBlock);
+    const entry = await getAmmoraV4ConfigAtBlock(client, LAUNCH.configRegistry, BigInt(id), snapshotBlock);
     const quarantined = BigInt(id) === BigInt(6);
     return NextResponse.json({
-      chainId, generation: "auto-route", registry: AUTO_ROUTE_REGISTRY, configId: id,
+      chainId, generation: "auto-route", registry: LAUNCH.configRegistry, configId: id,
       snapshotBlock: snapshotBlock.toString(), enabled: entry.enabled,
       configHash: entry.configHash, config: jsonSafe(entry.config), segments: jsonSafe(entry.segments),
       safety: {
-        launchExecutionEnabled: false, quarantined,
+        launchExecutionEnabled: false, coreVerifiedAtSnapshot: true, quarantined,
         notice: quarantined
           ? "Config 6 is quarantined for new launches. Do not use it as a launch template."
           : "A readable Config is not automatically qualified for launch. Review all economics and graduation reserves before any use.",
