@@ -86,7 +86,7 @@ const nextConfigId = await getAmmoraV4NextConfigId(
   contracts.configRegistry,
   blockNumber,
 );
-const registeredCount = nextConfigId > 1n ? nextConfigId - 1n : 0n;
+const registeredCount = nextConfigId > BigInt(1) ? nextConfigId - BigInt(1) : BigInt(0);
 const count = Number(registeredCount > BigInt(requestedLimit)
   ? BigInt(requestedLimit)
   : registeredCount);
