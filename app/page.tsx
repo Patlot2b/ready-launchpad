@@ -74,6 +74,29 @@ export default function Home() {
     } catch (error) { setWalletError(error instanceof Error ? error.message : "Koneksi wallet gagal."); }
     finally { setWalletBusy(false); }
   }
+  useEffect(() => {
+    if (!mobileMenu) return;
+    const closeOnBack = () => setMobileMenu(false);
+    window.history.pushState({ ...window.history.state, readyMenu: true }, "", window.location.href);
+    window.addEventListener("popstate", closeOnBack);
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileMenu(false);
+        if (window.history.state?.readyMenu) window.history.back();
+      }
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      window.removeEventListener("popstate", closeOnBack);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [mobileMenu]);
+
+  function closeMobileMenu() {
+    setMobileMenu(false);
+    if (window.history.state?.readyMenu) window.history.back();
+  }
+
   const shortAccount = account ? `${account.slice(0, 6)}…${account.slice(-4)}` : "";
 
   const visibleTokens = useMemo(() => tokens.filter((token) => {
@@ -122,7 +145,9 @@ export default function Home() {
 
   return (
     <main className="app-shell">
-      <aside className={`sidebar ${mobileMenu ? "sidebar-open" : ""}`}>
+      {mobileMenu && <button className="sidebar-backdrop" aria-label="Close navigation menu" onClick={closeMobileMenu} />}
+      <aside id="mobile-navigation" aria-label="Main navigation" aria-modal={mobileMenu || undefined} className={`sidebar ${mobileMenu ? "sidebar-open" : ""}`}>
+        <button className="sidebar-close icon-button" onClick={closeMobileMenu} aria-label="Close menu"><X size={20} /></button>
         <a className="brand" href="#"><span className="brand-mark"><Sparkles size={20} /></span><span>READY<span className="brand-light">.</span></span></a>
         <div className="network-pill"><span className="live-dot" /> GIWA SEPOLIA <ChevronDown size={13} /></div>
         <div className="side-label">WORKSPACE</div>
@@ -144,7 +169,7 @@ export default function Home() {
 
       <section className="main-panel">
         <header className="topbar">
-          <button className="mobile-toggle icon-button" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle menu"><Menu size={20} /></button>
+          <button className="mobile-toggle icon-button" onClick={() => setMobileMenu((open) => !open)} aria-label={mobileMenu ? "Close menu" : "Open menu"} aria-expanded={mobileMenu} aria-controls="mobile-navigation">{mobileMenu ? <X size={20} /> : <Menu size={20} />}</button>
           <div className="breadcrumb">Workspace <span>/</span> <strong>Explore</strong></div>
           <div className="top-actions"><span className="network-status"><span className={network?.ok ? "live-dot" : "warning-dot"} /> {network?.ok ? "GIWA online" : "Checking RPC"}</span><button className="icon-button" aria-label="Notifications"><Bell size={18} /></button><button className="wallet-button" onClick={connectWallet} disabled={walletBusy}><Wallet size={16} /> {walletBusy ? "Connecting…" : account ? shortAccount : "Connect wallet"}</button></div>
         </header>
