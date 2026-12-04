@@ -23,9 +23,9 @@ The app includes read-only Ammora Config inspection, ERC-20 token inspection, a 
 
 The SDK's `auto-route` label does not imply native-asset or aggregation-router support. Follow the official guide's ERC-20 quote-asset path and explicit deployment generation.
 
-## Contract watchlist
+## Wallet and launch form
 
-The operator-provided owner label and three supplied contract addresses are shown in a read-only watchlist. **Inspect all** checks the owner address and three contracts sequentially to reduce RPC rate-limit pressure. The summary counts successful results by classification and separately shows failed checks. The endpoint checks bytecode at a 12-confirmation GIWA Sepolia snapshot; an address without bytecode is classified as EOA/non-contract at that snapshot. For contracts, it attempts standard ERC-20 metadata/supply reads and checks the SDK-verified V4 core plus LaunchFactory `tokenForCurve` mapping. These are interface/registry checks only; they do not prove source verification, ownership, audit status, or security. EOA classification does not prove that the address owns any of the listed contracts.
+The interface supports injected-wallet connection for GIWA Sepolia. The launch preview includes a local token-image preview (PNG, JPG, or WEBP, up to 5 MB). Image selection is not uploaded or persisted; token deployment remains disabled until the deployment and Config checks are complete.
 
 ## Launch indexer setup
 
