@@ -29,31 +29,54 @@ export default function ContractWatchlist() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState("");
 
+  async function fetchInspection(address: string): Promise<ReadResult> {
+    const response = await fetch(`/api/contract/${encodeURIComponent(address)}`, { cache: "no-store" });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Contract inspection gagal.");
+    return data as ReadResult;
+  }
+
   async function inspect(address: string) {
     setLoading(address);
     setErrors((old) => ({ ...old, [address]: "" }));
     try {
-      const response = await fetch(`/api/contract/${encodeURIComponent(address)}`, { cache: "no-store" });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Contract inspection gagal.");
-      setResults((old) => ({ ...old, [address]: data as ReadResult }));
+      const data = await fetchInspection(address);
+      setResults((old) => ({ ...old, [address]: data }));
     } catch (error) {
       setErrors((old) => ({ ...old, [address]: error instanceof Error ? error.message : "Contract inspection gagal." }));
     } finally { setLoading(""); }
+  }
+
+  async function inspectAll() {
+    setLoading("ALL");
+    setErrors({});
+    const checks = await Promise.all(contracts.map(async (address) => {
+      try { return { address, data: await fetchInspection(address), error: "" }; }
+      catch (error) { return { address, data: null, error: error instanceof Error ? error.message : "Contract inspection gagal." }; }
+    }));
+    const nextResults: Record<string, ReadResult> = {};
+    const nextErrors: Record<string, string> = {};
+    for (const check of checks) {
+      if (check.data) nextResults[check.address] = check.data;
+      else nextErrors[check.address] = check.error;
+    }
+    setResults((old) => ({ ...old, ...nextResults }));
+    setErrors(nextErrors);
+    setLoading("");
   }
 
   return (
     <section className="config-lookup contract-watchlist">
       <div className="config-lookup-heading">
         <div><div className="eyebrow"><span className="eyebrow-line" /> OWNER & CONTRACTS</div><h2>Contract watchlist</h2><p>Identifikasi standar dan relasi factory melalui pembacaan onchain read-only di GIWA Sepolia.</p></div>
-        <span className="read-only-pill"><ShieldCheck size={13} /> READ ONLY</span>
+        <div className="contract-watch-actions"><span className="read-only-pill"><ShieldCheck size={13} /> READ ONLY</span><button className="secondary-button" onClick={inspectAll} disabled={Boolean(loading)}><Search size={13} /> {loading === "ALL" ? "Checking all…" : "Inspect all"}</button></div>
       </div>
       <div className="owner-card"><span>OWNER ADDRESS · USER-PROVIDED LABEL</span><code>{owner}</code><a href={`https://sepolia-explorer.giwa.io/address/${owner}`} target="_blank" rel="noreferrer">Open explorer <ExternalLink size={12} /></a></div>
       <div className="contract-watch-list">
         {contracts.map((address, index) => {
           const result = results[address];
           return <article className="contract-watch-item" key={address}>
-            <div className="contract-watch-top"><div><span>CONTRACT {String(index + 1).padStart(2, "0")}</span><code>{address}</code></div><button className="secondary-button" onClick={() => inspect(address)} disabled={loading === address}><Search size={13} /> {loading === address ? "Checking…" : result ? "Refresh" : "Inspect"}</button></div>
+            <div className="contract-watch-top"><div><span>CONTRACT {String(index + 1).padStart(2, "0")}</span><code>{address}</code></div><button className="secondary-button" onClick={() => inspect(address)} disabled={Boolean(loading)}><Search size={13} /> {loading === address || loading === "ALL" ? "Checking…" : result ? "Refresh" : "Inspect"}</button></div>
             {errors[address] && <p className="wallet-error" role="alert">{errors[address]}</p>}
             {result && <div className="contract-watch-result">
               <div><span>CLASSIFICATION</span><b>{labels[result.classification]}</b></div>
