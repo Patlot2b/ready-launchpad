@@ -28,6 +28,8 @@ export default function ConfigLookup() {
     finally { setLoading(false); }
   }
 
+  const compounding = result?.config.migrationMode === 1;
+
   return (
     <section className="config-lookup">
       <div className="config-lookup-heading">
@@ -40,9 +42,9 @@ export default function ConfigLookup() {
       </form>
       {error && <div className="wallet-error" role="alert">{error}</div>}
       {result && <div className="config-result">
-        <div className="config-result-top"><div><span className="stat-label">CONFIG #{result.configId}</span><strong>{result.enabled ? "Enabled" : "Disabled"}</strong></div><span className={`status-tag ${result.enabled ? "graduated" : "near-graduation"}`}>{result.enabled ? "Registry enabled" : "Registry disabled"}</span></div>
+        <div className="config-result-top"><div><span className="stat-label">CONFIG #{result.configId}</span><strong>{result.enabled ? "Enabled" : "Disabled"}</strong></div><span className={`status-tag ${result.enabled ? "graduated" : "near-graduation"}`}>{compounding ? "Compounding · Review" : result.enabled ? "Registry enabled" : "Registry disabled"}</span></div>
         <div className="config-facts"><div><span>CHAIN</span><b>GIWA Sepolia · {result.chainId}</b></div><div><span>GENERATION</span><b>{result.generation}</b></div><div><span>SNAPSHOT BLOCK</span><b>#{result.snapshotBlock}</b></div><div><span>SEGMENTS</span><b>{result.segments.length}</b></div></div>
-        <div className={`config-notice ${result.safety.quarantined ? "config-warning" : ""}`}><AlertTriangle size={15} /><span>{result.safety.notice}</span></div>
+        <div className={`config-notice ${result.safety.quarantined || compounding ? "config-warning" : ""}`}><AlertTriangle size={15} /><span>{result.safety.notice}</span></div>
         <div className="config-hash"><span>CONFIG HASH</span><code>{result.configHash}</code></div>
         <button type="button" className="config-expand" onClick={() => setExpanded(!expanded)}>{expanded ? "Hide" : "View"} raw onchain config {expanded ? <ChevronUp size={15}/> : <ChevronDown size={15}/>}</button>
         {expanded && <pre className="config-json">{JSON.stringify({ config: result.config, segments: result.segments }, null, 2)}</pre>}
