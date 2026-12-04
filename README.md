@@ -19,17 +19,17 @@ npm run dev
 
 ## Important integration gate
 
-This repository currently contains the frontend prototype and a deliberately fail-closed Ammora integration boundary. It does **not** submit token launches, trades, or graduation transactions yet. Before enabling writes, implement and verify the SDK 0.3.9 read/preview flow against the current `auto-route` deployment, inspect Config recipients/fees/vesting/LP distribution, and validate derived graduation reserves including `migrationBaseThreshold = 0`. Do not use the affected Config 6 identified in the official guide. Keep signer secrets out of the frontend and repository; wallet users must approve transactions themselves.
+The app now includes read-only Ammora Config inspection, ERC-20 token inspection, and a paginated LaunchFactory receipt indexer. The indexer uses the SDK 0.3.9 `giwaSepoliaAutoRouteDeployment` catalog and `parseAmmoraV4LaunchCreatedReceipt`; it only lists successful canonical receipts at a 12-block confirmation depth. It scans 500-block pages and requires the verified LaunchFactory deployment start block as input. Do not guess this block or use the affected Config 6 identified in the official guide. Keep signer secrets out of the frontend and repository; wallet users must approve transactions themselves.
 
 The SDK's `auto-route` label does not imply native-asset or aggregation-router support. Follow the official guide's ERC-20 quote-asset path and explicit deployment generation.
 
-## Network and wallet
+## Launch indexer setup\n\nFor a persistent default cursor, set `GIWA_LAUNCH_START_BLOCK` on the server to the independently verified deployment block of the SDK-catalogued auto-route LaunchFactory. The Launch directory also accepts a start block/cursor in the UI for manual scanning. It scans at most 500 blocks per request and returns the next cursor; configure a dedicated RPC because public endpoints may rate-limit historical log queries.\n\n## Network and wallet
 
 The app can connect to an injected EVM wallet, request GIWA Sepolia (chain ID 91342), and show a read-only RPC health check. The official public RPC is rate-limited and intended for development only. Configure a dedicated RPC for production.
 
 ## Safety
 
-Wallet connection never asks for a private key or recovery phrase. Token creation, swaps, approvals, and other write transactions remain disabled. Dashboard token cards and statistics are sample data, not live indexed token data.
+Wallet connection never asks for a private key or recovery phrase. Token creation, swaps, approvals, and other write transactions remain disabled. Dashboard sample cards and aggregate statistics remain demo data, not live market data. The Launch directory is a separate receipt-backed list; it will only cover blocks from the start block supplied by the operator. Token inspection reads ERC-20 metadata and supply but does not establish price, liquidity, audit status, or Ammora provenance.
 
 ## Validation
 
