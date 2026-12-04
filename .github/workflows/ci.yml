@@ -16,3 +16,7 @@ jobs:
       - run: npm test
       - run: npm run typecheck
       - run: npm run build
+      - name: Verify GIWA Ammora deployment (read-only)
+        run: npm run verify:ammora
+      - name: List GIWA Ammora Configs (read-only)
+        run: npm run configs:ammora
