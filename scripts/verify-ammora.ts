@@ -5,6 +5,7 @@
  */
 import "dotenv/config";
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { custom, type Transport, createPublicClient, defineChain, http, type Hex } from "viem";
 import {
   checkContractVerification,
@@ -100,6 +101,7 @@ export const pacedHttp = (url?: string, intervalMs = Number(process.env.AMMORA_R
   };
 };
 
+async function main(): Promise<void> {
 const chainId = Number(process.env.AMMORA_CHAIN_ID ?? "91342");
 if (!Number.isSafeInteger(chainId) || chainId <= 0) throw new Error("AMMORA_CHAIN_ID must be a positive safe integer");
 // Select a complete SDK deployment; Config IDs and launch addresses are generation-specific.
@@ -124,7 +126,7 @@ const actualChainId = await client.getChainId();
 if (actualChainId !== chainId) throw new Error(`RPC chain ${actualChainId} does not match configured chain ${chainId}`);
 
 const pinFile = process.env.AMMORA_RUNTIME_PINS_FILE?.trim()
-  || new URL("./runtime-pins.giwa.json", import.meta.url);
+  || resolve(process.cwd(), "runtime-pins.giwa.json");
 const catalogPins = readRuntimePins(JSON.parse(readFileSync(pinFile, "utf8")), deployment, generation);
 const runtimeCodeHashes = mergeRuntimePins(catalogPins, deployment === giwaSepoliaPermissionless);
 
@@ -172,3 +174,10 @@ console.log(JSON.stringify({
   verificationManifestUrl: provenance?.verificationManifestUrl ?? null,
   implementationIdentitySource: deployment === giwaSepoliaAutoRouteDeployment ? "Immutable getters on runtime-authenticated factory" : "SDK explorer manifest",
 }, null, 2));
+
+}
+
+void main().catch((error: unknown) => {
+  console.error(error);
+  process.exitCode = 1;
+});
