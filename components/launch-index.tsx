@@ -31,7 +31,7 @@ export default function LaunchIndex() {
 
   async function load(start?: string) {
     const cursor = start ?? fromBlock.trim();
-    if (cursor && !/^\\d+$/.test(cursor)) {
+    if (cursor && !/^\d+$/.test(cursor)) {
       setError("Block harus berupa angka bulat non-negatif.");
       return;
     }
@@ -76,7 +76,7 @@ export default function LaunchIndex() {
         <label htmlFor="launch-start-block">Start block / pagination cursor</label>
         <div className="config-search-row">
           <input id="launch-start-block" inputMode="numeric" pattern="[0-9]*" value={fromBlock} onChange={(e) => setFromBlock(e.target.value)} placeholder="Kosongkan untuk memakai konfigurasi server" />
-          <button className="primary-button" disabled={loading || (Boolean(fromBlock) && !/^\\d+$/.test(fromBlock))}><RefreshCw size={15} /> {loading ? "Scanning…" : "Scan launches"}</button>
+          <button className="primary-button" disabled={loading || (Boolean(fromBlock) && !/^\d+$/.test(fromBlock))}><RefreshCw size={15} /> {loading ? "Scanning…" : "Scan launches"}</button>
         </div>
       </form>
       {error && <div className="wallet-error" role="alert">{error}</div>}
