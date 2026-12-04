@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node --test lib/*.test.mjs"
+    "test": "node --test lib/*.test.mjs",
+    "verify:ammora": "AMMORA_CHAIN_ID=91342 AMMORA_GIWA_GENERATION=auto-route tsx scripts/verify-ammora.ts",
+    "configs:ammora": "AMMORA_CHAIN_ID=91342 AMMORA_GIWA_GENERATION=auto-route tsx scripts/list-ammora-configs.ts 10"
   },
   "dependencies": {
     "@ammora-protocol/sdk": "0.3.9",
@@ -16,7 +18,8 @@
     "next": "^15.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "viem": "^2.21.0"
+    "viem": "^2.21.0",
+    "dotenv": "^16.4.7"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
@@ -25,6 +28,7 @@
     "autoprefixer": "^10.4.20",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.16",
-    "typescript": "^5.7.2"
+    "typescript": "^5.7.2",
+    "tsx": "^4.19.2"
   }
 }
