@@ -21,7 +21,7 @@ const erc20ReadAbi = [
 
 export async function GET(_request: Request, context: { params: Promise<{ address: string }> }) {
   const { address: raw } = await context.params;
-  if (!isAddress(raw)) return NextResponse.json({ error: "Masukkan alamat kontrak EVM yang valid." }, { status: 400 });
+  if (!isAddress(raw)) return NextResponse.json({ error: "Masukkan alamat EVM yang valid." }, { status: 400 });
 
   const address = getAddress(raw) as Address;
   const deployment = giwaSepoliaAutoRouteDeployment;
@@ -45,7 +45,15 @@ export async function GET(_request: Request, context: { params: Promise<{ addres
     const snapshotBlock = latest - CONFIRMATIONS;
     const block = await client.getBlock({ blockNumber: snapshotBlock });
     const code = await client.getBytecode({ address, blockNumber: snapshotBlock });
-    if (!code || code === "0x") return NextResponse.json({ error: "Tidak ditemukan bytecode kontrak pada alamat ini di GIWA Sepolia." }, { status: 404 });
+    if (!code || code === "0x") {
+      return NextResponse.json({
+        chainId, address, contract: false, classification: "externally-owned-account",
+        erc20: null, ammoraCurve: null, bytecodeBytes: 0, bytecodeHash: null,
+        snapshotBlock: snapshotBlock.toString(), snapshotHash: block.hash,
+        confirmations: Number(CONFIRMATIONS),
+        verification: "Tidak ada bytecode pada snapshot ini. Alamat diklasifikasikan sebagai EOA/non-contract pada blok tersebut; ini tidak membuktikan hubungan kepemilikan.",
+      }, { headers: { "Cache-Control": "no-store" } });
+    }
 
     let erc20: { name: string; symbol: string; decimals: number; totalSupply: string; totalSupplyFormatted: string } | null = null;
     try {
@@ -56,26 +64,19 @@ export async function GET(_request: Request, context: { params: Promise<{ addres
         client.readContract({ address, abi: erc20ReadAbi, functionName: "totalSupply", blockNumber: snapshotBlock }),
       ]);
       erc20 = { name, symbol, decimals, totalSupply: totalSupply.toString(), totalSupplyFormatted: formatUnits(totalSupply, decimals) };
-    } catch {
-      erc20 = null;
-    }
+    } catch { erc20 = null; }
 
     let ammoraCurve: { token: Address; factory: Address; verifiedCore: boolean } | null = null;
     try {
       await verifyAmmoraV4CoreAtBlock(client, core, snapshotBlock);
       const token = await client.readContract({
-        address: launch.factory,
-        abi: ammoraLaunchFactoryV4Abi,
-        functionName: "tokenForCurve",
-        args: [address],
-        blockNumber: snapshotBlock,
+        address: launch.factory, abi: ammoraLaunchFactoryV4Abi,
+        functionName: "tokenForCurve", args: [address], blockNumber: snapshotBlock,
       });
       if (token !== "0x0000000000000000000000000000000000000000") {
         ammoraCurve = { token, factory: launch.factory, verifiedCore: true };
       }
-    } catch {
-      ammoraCurve = null;
-    }
+    } catch { ammoraCurve = null; }
 
     const classification = ammoraCurve ? "ammora-v4-registered-curve" : erc20 ? "erc20-compatible" : "unclassified-contract";
     return NextResponse.json({
