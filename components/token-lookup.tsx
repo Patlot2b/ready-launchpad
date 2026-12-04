@@ -48,7 +48,7 @@ export default function TokenLookup() {
       {error && <div className="wallet-error" role="alert">{error}</div>}
       {result && <div className="config-result">
         <div className="config-result-top"><div><span className="stat-label">ERC-20 TOKEN</span><strong>{result.name} ({result.symbol})</strong></div><span className="status-tag graduated">Onchain read</span></div>
-        <div className="config-facts"><div><span>DECIMALS</span><b>{result.decimals}</b></div><div><span>TOTAL SUPPLY</span><b>{Number(result.totalSupplyFormatted).toLocaleString("en-US", { maximumFractionDigits: 4 })}</b></div><div><span>CHAIN</span><b>GIWA Sepolia · {result.chainId}</b></div><div><span>SNAPSHOT BLOCK</span><b>#{result.snapshotBlock}</b></div></div>
+        <div className="config-facts"><div><span>DECIMALS</span><b>{result.decimals}</b></div><div><span>TOTAL SUPPLY</span><b>{result.totalSupplyFormatted}</b></div><div><span>CHAIN</span><b>GIWA Sepolia · {result.chainId}</b></div><div><span>SNAPSHOT BLOCK</span><b>#{result.snapshotBlock}</b></div></div>
         <div className="config-hash"><span>CONTRACT</span><code>{result.address}</code><button type="button" className="copy-button" onClick={copy} aria-label="Copy contract address">{copied ? <Check size={14}/> : <Copy size={14}/>}</button></div>
         <p className="config-footnote">{result.safety}</p>
         <a className="secondary-button" href={`https://sepolia-explorer.giwa.io/address/${result.address}`} target="_blank" rel="noreferrer">Open in GIWA Explorer <ExternalLink size={13}/></a>
