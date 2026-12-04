@@ -36,6 +36,8 @@ jobs:
             }));
           }
           NODE
+      - name: Enforce dependency audit
+        run: npm audit --audit-level=moderate
       - run: npm test
       - run: npm run typecheck
       - run: npm run build
