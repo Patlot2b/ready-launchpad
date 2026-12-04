@@ -15,7 +15,7 @@ function jsonSafe(value: unknown): unknown {
 
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
-  if (!/^\d+$/.test(id) || BigInt(id) <= 0n) {
+  if (!/^\d+$/.test(id) || BigInt(id) <= BigInt(0)) {
     return NextResponse.json({ error: "Config ID must be a positive integer." }, { status: 400 });
   }
 
@@ -32,12 +32,12 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       return NextResponse.json({ error: "The configured auto-route Registry has no contract code at this RPC." }, { status: 502 });
     }
     const latest = await client.getBlockNumber();
-    if (latest < 12n) {
+    if (latest < BigInt(12)) {
       return NextResponse.json({ error: "Not enough confirmed blocks for a stable read." }, { status: 503 });
     }
-    const snapshotBlock = latest - 12n;
+    const snapshotBlock = latest - BigInt(12);
     const entry = await getAmmoraV4ConfigAtBlock(client, AUTO_ROUTE_REGISTRY, BigInt(id), snapshotBlock);
-    const quarantined = BigInt(id) === 6n;
+    const quarantined = BigInt(id) === BigInt(6);
     return NextResponse.json({
       chainId, generation: "auto-route", registry: AUTO_ROUTE_REGISTRY, configId: id,
       snapshotBlock: snapshotBlock.toString(), enabled: entry.enabled,
