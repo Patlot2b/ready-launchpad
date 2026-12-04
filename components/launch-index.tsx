@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ExternalLink, RefreshCw, ShieldCheck } from "lucide-react";
+import { ExternalLink, RefreshCw, ShieldCheck, Activity } from "lucide-react";
 
 type Launch = {
   token: string; curve: string; configId: string; configHash: string;
@@ -12,12 +12,22 @@ type Page = {
   nextFromBlock: string | null; scannedLogCount: number; launchCount: number;
   launches: Launch[]; notice: string;
 };
+type CurveInfo = {
+  status: number;
+  statusLabel: string;
+  blockNumber: string;
+  state: Record<string, unknown>;
+  note: string;
+};
 
 export default function LaunchIndex() {
   const [fromBlock, setFromBlock] = useState("");
   const [page, setPage] = useState<Page | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [curveInfo, setCurveInfo] = useState<Record<string, CurveInfo>>({});
+  const [curveError, setCurveError] = useState<Record<string, string>>({});
+  const [inspecting, setInspecting] = useState("");
 
   async function load(start?: string) {
     const cursor = start ?? fromBlock.trim();
@@ -41,6 +51,21 @@ export default function LaunchIndex() {
     }
   }
 
+  async function inspectCurve(curve: string) {
+    setInspecting(curve);
+    setCurveError((old) => ({ ...old, [curve]: "" }));
+    try {
+      const response = await fetch(`/api/curve?address=${encodeURIComponent(curve)}`, { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Curve inspection failed.");
+      setCurveInfo((old) => ({ ...old, [curve]: data as CurveInfo }));
+    } catch (e) {
+      setCurveError((old) => ({ ...old, [curve]: e instanceof Error ? e.message : "Curve inspection failed." }));
+    } finally {
+      setInspecting("");
+    }
+  }
+
   return (
     <section className="config-lookup token-lookup">
       <div className="config-lookup-heading">
@@ -60,7 +85,20 @@ export default function LaunchIndex() {
         <div className="launch-list">
           {page.launches.length === 0 && <p className="config-footnote">Tidak ada LaunchCreated receipt pada rentang blok ini.</p>}
           {page.launches.map((launch) => <article className="launch-row" key={launch.transactionHash}>
-            <div><strong>Token {launch.token.slice(0, 6)}…{launch.token.slice(-4)}</strong><span>Config #{launch.configId} · V{launch.protocolVersion} · Block {launch.blockNumber}</span><code>{launch.token}</code></div>
+            <div className="launch-main">
+              <strong>Token {launch.token.slice(0, 6)}…{launch.token.slice(-4)}</strong>
+              <span>Config #{launch.configId} · V{launch.protocolVersion} · Block {launch.blockNumber}</span>
+              <code>{launch.token}</code>
+              <button type="button" className="secondary-button curve-inspect-button" disabled={Boolean(inspecting)} onClick={() => void inspectCurve(launch.curve)}>
+                <Activity size={13}/> {inspecting === launch.curve ? "Reading curve…" : "Inspect curve state"}
+              </button>
+              {curveError[launch.curve] && <p className="wallet-error" role="alert">{curveError[launch.curve]}</p>}
+              {curveInfo[launch.curve] && <div className="curve-state-panel">
+                <div className="curve-state-heading"><b>{curveInfo[launch.curve].statusLabel}</b><span>Confirmed block #{curveInfo[launch.curve].blockNumber}</span></div>
+                <p className="config-footnote">{curveInfo[launch.curve].note}</p>
+                <pre>{JSON.stringify(curveInfo[launch.curve].state, null, 2)}</pre>
+              </div>}
+            </div>
             <div className="launch-links"><a href={`https://sepolia-explorer.giwa.io/address/${launch.token}`} target="_blank" rel="noreferrer" aria-label="Token in explorer"><ExternalLink size={14}/></a><a href={`https://sepolia-explorer.giwa.io/tx/${launch.transactionHash}`} target="_blank" rel="noreferrer" aria-label="Creation transaction"><ExternalLink size={14}/></a></div>
           </article>)}
         </div>
@@ -68,7 +106,7 @@ export default function LaunchIndex() {
         {page.nextFromBlock && <button type="button" className="secondary-button" disabled={loading} onClick={() => void load(page.nextFromBlock!)}>Scan next 500 blocks <RefreshCw size={13}/></button>}
         {!page.nextFromBlock && <p className="config-footnote">Sudah mencapai safe head. Tidak ada halaman terkonfirmasi berikutnya saat ini.</p>}
       </>}
-      <p className="config-footnote">Indexer membutuhkan block deployment GIWA LaunchFactory yang sudah diverifikasi. Kosongkan input untuk memakai GIWA_LAUNCH_START_BLOCK di server. Pemindaian hanya-baca; tidak ada transaksi yang dikirim.</p>
+      <p className="config-footnote">Indexer membutuhkan block deployment GIWA LaunchFactory yang sudah diverifikasi. Kosongkan input untuk memakai GIWA_LAUNCH_START_BLOCK di server. Pemeriksaan curve menggunakan SDK resmi pada snapshot 12 konfirmasi; seluruh fitur hanya-baca.</p>
     </section>
   );
 }
