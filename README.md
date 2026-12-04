@@ -37,7 +37,7 @@ The app can connect to an injected EVM wallet, request GIWA Sepolia (chain ID 91
 
 ## Safety
 
-Wallet connection never asks for a private key or recovery phrase. Token creation, swaps, approvals, and other write transactions remain disabled. Dashboard sample cards and aggregate statistics remain demo data, not live market data. The Launch directory is a separate receipt-backed list; it will only cover blocks from the start block supplied by the operator. Token inspection reads ERC-20 metadata and supply but does not establish price, liquidity, audit status, or Ammora provenance.
+Wallet connection never asks for a private key or recovery phrase. Token creation, swaps, approvals, and other write transactions remain disabled. Dashboard listings and aggregate statistics are not populated with demo values; they remain empty or unavailable until a verified live index is configured. The Launch directory is a separate receipt-backed list; it will only cover blocks from the start block supplied by the operator. Token inspection reads ERC-20 metadata and supply but does not establish price, liquidity, audit status, or Ammora provenance.
 
 ## Validation
 
