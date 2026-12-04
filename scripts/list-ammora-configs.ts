@@ -41,6 +41,7 @@ export const pacedHttp = (url?: string, intervalMs = Number(process.env.AMMORA_R
   };
 };
 
+async function main(): Promise<void> {
 const chainId = Number(process.env.AMMORA_CHAIN_ID ?? "91342");
 if (!Number.isSafeInteger(chainId) || chainId <= 0) throw new Error("AMMORA_CHAIN_ID must be a positive safe integer");
 // Select a complete SDK deployment; Config IDs and launch addresses are generation-specific.
@@ -117,3 +118,10 @@ console.log(JSON.stringify({
     segments: entry.segments.length,
   })),
 }, null, 2));
+
+}
+
+void main().catch((error: unknown) => {
+  console.error(error);
+  process.exitCode = 1;
+});
