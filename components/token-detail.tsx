@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowUpRight, Bell, Check, ChevronDown, Clock3, Copy, ExternalLink, Globe2, Menu, MoreHorizontal, Search, Share2, ShieldCheck, Star, Wallet } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUpRight, Check, ChevronDown, Clock3, Copy, ExternalLink, Globe2, MoreHorizontal, Search, Share2, ShieldCheck, Star, Wallet, Globe, Send } from "lucide-react";
 
 const addressPattern = /^0x[0-9a-fA-F]{40}$/;
 
@@ -33,7 +33,7 @@ export default function TokenDetail({ address }: { address: string }) {
       <header className="market-header">
         <a className="market-brand" href="/"><span className="market-brand-icon">R</span> READY<span className="market-brand-light">PAD</span></a>
         <nav className="market-nav"><a href="/">Explore</a><a href="/#trending">Portfolio</a><a href="/#trending">Analytics</a><a href="https://docs.ammora.org/" target="_blank" rel="noreferrer">More <ChevronDown size={13}/></a></nav>
-        <div className="market-header-actions"><a className="market-search" href="/#trending"><Search size={15}/> Search tokens</a><a className="market-create" href="/#launch">＋ Create</a><span className="market-network"><i/> GIWA Sepolia</span></div>
+        <div className="market-header-actions"><a className="market-search" href="/#trending"><Search size={15}/> Search tokens</a><a className="market-create" href="/">Explore tokens</a><span className="market-network"><i/> GIWA Sepolia</span></div>
       </header>
 
       <div className="market-content">
@@ -50,6 +50,15 @@ export default function TokenDetail({ address }: { address: string }) {
           <div><span>24h volume</span><strong>—</strong><small>Awaiting verified data</small></div>
           <div><span>Liquidity</span><strong>—</strong><small>Awaiting verified data</small></div>
           <div><span>Holders</span><strong>—</strong><small>Awaiting verified data</small></div>
+        </section>
+
+        <section className="market-social-links" aria-label="Token social links">
+          <div className="market-social-heading"><strong>Community &amp; links</strong><span>Official project channels</span></div>
+          <div className="market-social-items">
+            <div className="market-social-item"><Globe size={16}/><span><b>Website</b><small>Belum ditambahkan</small></span></div>
+            <div className="market-social-item"><span className="market-x-mark">𝕏</span><span><b>X / Twitter</b><small>Belum ditambahkan</small></span></div>
+            <div className="market-social-item"><Send size={16}/><span><b>Telegram</b><small>Belum ditambahkan</small></span></div>
+          </div>
         </section>
 
         <div className="market-main-grid">
