@@ -10,6 +10,8 @@ const contracts = [
   "0x11014d77a831b2186619963cac269fae02c5a0f2",
 ];
 const allAddresses = [owner, ...contracts];
+// Roles below are labels supplied by the user, not independently verified contract identities.
+const contractRoles = ["ROLE NOT SPECIFIED", "ROLE NOT SPECIFIED", "MIGRATION POOL · USER-PROVIDED LABEL"] as const;
 
 type ReadResult = {
   address: string; chainId: number; contract: boolean; bytecodeBytes: number; bytecodeHash: string | null;
@@ -101,7 +103,7 @@ export default function ContractWatchlist() {
         {contracts.map((address, index) => {
           const result = results[address];
           return <article className="contract-watch-item" key={address}>
-            <div className="contract-watch-top"><div><span>CONTRACT {String(index + 1).padStart(2, "0")}</span><code>{address}</code></div><button className="secondary-button" onClick={() => inspect(address)} disabled={Boolean(loading)}><Search size={13} /> {loading === address || loading === "ALL" ? "Checking…" : result ? "Refresh" : "Inspect"}</button></div>
+            <div className="contract-watch-top"><div><span>CONTRACT {String(index + 1).padStart(2, "0")} · {contractRoles[index]}</span><code>{address}</code></div><button className="secondary-button" onClick={() => inspect(address)} disabled={Boolean(loading)}><Search size={13} /> {loading === address || loading === "ALL" ? "Checking…" : result ? "Refresh" : "Inspect"}</button></div>
             {errors[address] && <p className="wallet-error" role="alert">{errors[address]}</p>}
             {result && renderResult(result)}
           </article>;
