@@ -11,7 +11,7 @@ import { giwaSepolia } from "@/lib/chain";
 
 export const dynamic = "force-dynamic";
 
-const CONFIRMATIONS = 12n;
+const CONFIRMATIONS = BigInt(12);
 const jsonSafe = (_key: string, value: unknown) =>
   typeof value === "bigint" ? value.toString() : value;
 
