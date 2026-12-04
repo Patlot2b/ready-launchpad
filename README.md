@@ -23,6 +23,10 @@ The app includes read-only Ammora Config inspection, ERC-20 token inspection, a 
 
 The SDK's `auto-route` label does not imply native-asset or aggregation-router support. Follow the official guide's ERC-20 quote-asset path and explicit deployment generation.
 
+## Contract watchlist
+
+The operator-provided owner label and three supplied contract addresses are shown in a read-only watchlist. Each address can be inspected individually or with **Inspect all**. The endpoint checks bytecode at a 12-confirmation GIWA Sepolia snapshot, attempts standard ERC-20 metadata/supply reads, and checks the SDK-verified V4 core plus LaunchFactory `tokenForCurve` mapping. Results are classified as an Ammora V4 registered curve, ERC-20-compatible, or unclassified. These are interface/registry checks only; they do not prove source verification, ownership, audit status, or security.
+
 ## Launch indexer setup
 
 For a persistent default cursor, set `GIWA_LAUNCH_START_BLOCK` on the server to the independently verified deployment block of the SDK-catalogued auto-route LaunchFactory. Leave the Launch directory cursor empty to use this server setting, or enter a block manually for a bounded scan. It scans at most 500 blocks per request and returns the next cursor; configure a dedicated RPC because public endpoints may rate-limit historical log queries.
