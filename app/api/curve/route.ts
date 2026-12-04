@@ -5,7 +5,6 @@ import {
   AmmoraV4LaunchCurveClient,
   ammoraLaunchFactoryV4Abi,
   giwaSepoliaAutoRouteDeployment,
-  parseAmmoraV4LaunchCreatedReceipt,
   verifyAmmoraV4CoreAtBlock,
 } from "@ammora-protocol/sdk";
 import { giwaSepolia } from "@/lib/chain";
