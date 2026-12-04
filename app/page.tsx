@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import ConfigLookup from "@/components/config-lookup";
 import TokenLookup from "@/components/token-lookup";
+import ContractWatchlist from "@/components/contract-watchlist";
 import LaunchIndex from "@/components/launch-index";
 import {
   ArrowDownRight, ArrowUpRight, Bell, ChevronDown, CircleHelp, Compass,
@@ -136,6 +137,7 @@ export default function Home() {
 
           <ConfigLookup />
           <TokenLookup />
+          <ContractWatchlist />
           <LaunchIndex />
 
           <section className="tokens-section" id="trending">
