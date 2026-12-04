@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import ConfigLookup from "@/components/config-lookup";
 import {
   ArrowDownRight, ArrowUpRight, Bell, ChevronDown, CircleHelp, Compass,
   Copy, ExternalLink, Flame, Globe2, LayoutGrid, Menu, Plus, Search,
