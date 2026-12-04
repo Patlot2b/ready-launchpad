@@ -27,7 +27,8 @@ export default function Home() {
   const [active, setActive] = useState("Explore");
   const [query, setQuery] = useState("");
   const [showLaunch, setShowLaunch] = useState(false);
-  const [tokenImage, setTokenImage] = useState<File | null>(null);
+  const [imageCid, setImageCid] = useState("");
+  const [imageUploading, setImageUploading] = useState(false);
   const [imagePreview, setImagePreview] = useState("");
   const [imageError, setImageError] = useState("");
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -80,6 +81,40 @@ export default function Home() {
     const q = query.toLowerCase();
     return matchesFilter && (token.name.toLowerCase().includes(q) || token.symbol.toLowerCase().includes(q));
   }), [active, query]);
+
+  async function handleImageSelection(file: File | null) {
+    setImageError("");
+    setImageCid("");
+    if (!file) { setImagePreview(""); return; }
+    if (file.size > 4 * 1024 * 1024) {
+      setImageError("Ukuran gambar maksimal 4 MB.");
+      return;
+    }
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+      setImageError("Format gambar harus PNG, JPG, atau WEBP.");
+      return;
+    }
+
+    const localPreview = URL.createObjectURL(file);
+    setImagePreview(localPreview);
+    setImageUploading(true);
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const response = await fetch("/api/upload/image", { method: "POST", body });
+      const result = await response.json() as { cid?: string; url?: string; error?: string };
+      if (!response.ok || !result.cid || !result.url) {
+        throw new Error(result.error || "Upload gambar gagal.");
+      }
+      URL.revokeObjectURL(localPreview);
+      setImageCid(result.cid);
+      setImagePreview(result.url);
+    } catch (error) {
+      setImageError(error instanceof Error ? error.message : "Upload gambar gagal.");
+    } finally {
+      setImageUploading(false);
+    }
+  }
 
   async function copyAddress(address: string) {
     try { await navigator.clipboard.writeText(address); setCopied(address); window.setTimeout(() => setCopied(""), 1500); } catch { setCopied(""); }
@@ -146,7 +181,7 @@ export default function Home() {
         </div>
       </section>
 
-      {showLaunch && <div className="modal-backdrop" onClick={() => setShowLaunch(false)}><section className="launch-modal" onClick={(e) => e.stopPropagation()}><button className="modal-close icon-button" onClick={() => setShowLaunch(false)} aria-label="Close"><X size={19} /></button><div className="modal-icon"><Sparkles size={22} /></div><div className="eyebrow"><span className="eyebrow-line" /> CREATE SOMETHING NEW</div><h2>Launch your token</h2><p>Get ready to introduce your project to the GIWA community.</p><div className="form-field"><label htmlFor="token-name">Token name</label><input id="token-name" placeholder="e.g. My Awesome Project" /></div><div className="form-field"><label htmlFor="token-symbol">Token symbol</label><input id="token-symbol" placeholder="e.g. MAP" /></div><div className="form-field"><label htmlFor="token-description">Project description</label><textarea id="token-description" placeholder="What are you building?" rows={3} /></div><div className="form-field"><label htmlFor="token-image">Token image / logo</label><div className="image-upload-field"><input id="token-image" type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => { const file = e.target.files?.[0] || null; if (file && file.size > 5 * 1024 * 1024) { setImageError("Ukuran gambar maksimal 5 MB."); setTokenImage(null); e.currentTarget.value = ""; return; } setImageError(""); setTokenImage(file); setImagePreview((old) => { if (old) URL.revokeObjectURL(old); return file ? URL.createObjectURL(file) : ""; }); }} /><span className="image-upload-hint">PNG, JPG, atau WEBP · Maks. 5 MB</span></div>{imageError && <span className="form-error" role="alert">{imageError}</span>}{imagePreview && <div className="token-image-preview"><img src={imagePreview} alt="Preview logo token" /><span>Image preview</span></div>}</div><div className="notice-box"><ShieldCheck size={17} /><span>Token deployment is not enabled yet. This form is a preview only. No launch transaction is submitted until deployment and Config checks pass.</span></div><button className="primary-button full-button" disabled>Coming soon <ArrowUpRight size={15} /></button></section></div>}
+      {showLaunch && <div className="modal-backdrop" onClick={() => setShowLaunch(false)}><section className="launch-modal" onClick={(e) => e.stopPropagation()}><button className="modal-close icon-button" onClick={() => setShowLaunch(false)} aria-label="Close"><X size={19} /></button><div className="modal-icon"><Sparkles size={22} /></div><div className="eyebrow"><span className="eyebrow-line" /> CREATE SOMETHING NEW</div><h2>Launch your token</h2><p>Get ready to introduce your project to the GIWA community.</p><div className="form-field"><label htmlFor="token-name">Token name</label><input id="token-name" placeholder="e.g. My Awesome Project" /></div><div className="form-field"><label htmlFor="token-symbol">Token symbol</label><input id="token-symbol" placeholder="e.g. MAP" /></div><div className="form-field"><label htmlFor="token-description">Project description</label><textarea id="token-description" placeholder="What are you building?" rows={3} /></div><div className="form-field"><label htmlFor="token-image">Token image / logo</label><div className="image-upload-field"><input id="token-image" type="file" accept="image/png,image/jpeg,image/webp" disabled={imageUploading} onChange={(e) => { void handleImageSelection(e.currentTarget.files?.[0] || null); }} /><span className="image-upload-hint">{imageUploading ? "Uploading to IPFS…" : imageCid ? "Tersimpan di IPFS" : "PNG, JPG, atau WEBP · Maks. 4 MB"}</span></div>{imageError && <span className="form-error" role="alert">{imageError}</span>}{imagePreview && <div className="token-image-preview"><img src={imagePreview} alt="Preview logo token" /><span>{imageUploading ? "Uploading…" : imageCid ? `IPFS · ${imageCid.slice(0, 12)}…` : "Preview lokal — belum tersimpan"}</span></div>}</div><div className="notice-box"><ShieldCheck size={17} /><span>Token deployment is not enabled yet. This form is a preview only. No launch transaction is submitted until deployment and Config checks pass.</span></div><button className="primary-button full-button" disabled>Coming soon <ArrowUpRight size={15} /></button></section></div>}
     </main>
   );
 }
