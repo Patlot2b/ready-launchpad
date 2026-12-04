@@ -21,16 +21,24 @@ export default function LaunchIndex() {
 
   async function load(start?: string) {
     const cursor = start ?? fromBlock.trim();
-    if (!cursor) { setError("Isi block awal LaunchFactory terlebih dahulu."); return; }
-    setLoading(true); setError("");
+    if (cursor && !/^\\d+$/.test(cursor)) {
+      setError("Block harus berupa angka bulat non-negatif.");
+      return;
+    }
+    setLoading(true);
+    setError("");
     try {
-      const response = await fetch(`/api/launches?fromBlock=${encodeURIComponent(cursor)}`, { cache: "no-store" });
+      const query = cursor ? `?fromBlock=${encodeURIComponent(cursor)}` : "";
+      const response = await fetch(`/api/launches${query}`, { cache: "no-store" });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Indexing gagal.");
       setPage(data as Page);
-      setFromBlock(data.nextFromBlock ?? data.toBlock);
-    } catch (e) { setError(e instanceof Error ? e.message : "Indexing gagal."); }
-    finally { setLoading(false); }
+      setFromBlock(data.nextFromBlock ?? "");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Indexing gagal.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -41,7 +49,10 @@ export default function LaunchIndex() {
       </div>
       <form className="config-search" onSubmit={(e) => { e.preventDefault(); void load(); }}>
         <label htmlFor="launch-start-block">Start block / pagination cursor</label>
-        <div className="config-search-row"><input id="launch-start-block" inputMode="numeric" pattern="[0-9]+" value={fromBlock} onChange={(e) => setFromBlock(e.target.value)} placeholder="Set factory deployment block" required /><button className="primary-button" disabled={loading || !/^\d+$/.test(fromBlock)}><RefreshCw size={15} /> {loading ? "Scanning…" : "Scan launches"}</button></div>
+        <div className="config-search-row">
+          <input id="launch-start-block" inputMode="numeric" pattern="[0-9]*" value={fromBlock} onChange={(e) => setFromBlock(e.target.value)} placeholder="Kosongkan untuk memakai konfigurasi server" />
+          <button className="primary-button" disabled={loading || (Boolean(fromBlock) && !/^\\d+$/.test(fromBlock))}><RefreshCw size={15} /> {loading ? "Scanning…" : "Scan launches"}</button>
+        </div>
       </form>
       {error && <div className="wallet-error" role="alert">{error}</div>}
       {page && <>
@@ -55,8 +66,9 @@ export default function LaunchIndex() {
         </div>
         <p className="config-footnote">{page.notice}</p>
         {page.nextFromBlock && <button type="button" className="secondary-button" disabled={loading} onClick={() => void load(page.nextFromBlock!)}>Scan next 500 blocks <RefreshCw size={13}/></button>}
+        {!page.nextFromBlock && <p className="config-footnote">Sudah mencapai safe head. Tidak ada halaman terkonfirmasi berikutnya saat ini.</p>}
       </>}
-      <p className="config-footnote">Indexer requires a verified GIWA LaunchFactory deployment block. It never guesses the starting block and never submits transactions.</p>
+      <p className="config-footnote">Indexer membutuhkan block deployment GIWA LaunchFactory yang sudah diverifikasi. Kosongkan input untuk memakai GIWA_LAUNCH_START_BLOCK di server. Pemindaian hanya-baca; tidak ada transaksi yang dikirim.</p>
     </section>
   );
 }
