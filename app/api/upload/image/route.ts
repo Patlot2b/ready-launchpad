@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
+const MAX_FILE_SIZE = 4 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 
 function hasValidImageSignature(type: string, bytes: Uint8Array) {
@@ -77,7 +77,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "File gambar tidak ditemukan." }, { status: 400 });
     }
     if (entry.size <= 0 || entry.size > MAX_FILE_SIZE) {
-      return NextResponse.json({ error: "Ukuran gambar harus antara 1 byte dan 5 MB." }, { status: 413 });
+      return NextResponse.json({ error: "Ukuran gambar harus antara 1 byte dan 4 MB." }, { status: 413 });
     }
     if (!ALLOWED_TYPES.has(entry.type)) {
       return NextResponse.json({ error: "Format gambar harus PNG, JPG, atau WEBP." }, { status: 415 });
