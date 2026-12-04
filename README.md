@@ -23,6 +23,14 @@ This repository currently contains the frontend prototype and a deliberately fai
 
 The SDK's `auto-route` label does not imply native-asset or aggregation-router support. Follow the official guide's ERC-20 quote-asset path and explicit deployment generation.
 
-## GitHub
+## Network and wallet
 
-Create a repository named `ready-launchpad` and push this project after connecting GitHub to ChatGPT or using your own Git client.
+The app can connect to an injected EVM wallet, request GIWA Sepolia (chain ID 91342), and show a read-only RPC health check. The official public RPC is rate-limited and intended for development only. Configure a dedicated RPC for production.
+
+## Safety
+
+Wallet connection never asks for a private key or recovery phrase. Token creation, swaps, approvals, and other write transactions remain disabled. Dashboard token cards and statistics are sample data, not live indexed token data.
+
+## Validation
+
+Run `npm run typecheck` and `npm run build` before deployment. GitHub Actions runs both checks on pushes and pull requests.
