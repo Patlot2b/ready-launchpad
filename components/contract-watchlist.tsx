@@ -54,14 +54,20 @@ export default function ContractWatchlist() {
     setErrors({});
     const nextResults: Record<string, ReadResult> = {};
     const nextErrors: Record<string, string> = {};
-    for (const address of allAddresses) {
-      try { nextResults[address] = await fetchInspection(address); }
-      catch (error) { nextErrors[address] = error instanceof Error ? error.message : "Contract inspection gagal."; }
-    }
-    setResults((old) => ({ ...old, ...nextResults }));
-    setErrors(nextErrors);
-    setLoading("");
+    try {
+      for (const address of allAddresses) {
+        try { nextResults[address] = await fetchInspection(address); }
+        catch (error) { nextErrors[address] = error instanceof Error ? error.message : "Contract inspection gagal."; }
+      }
+      setResults((old) => ({ ...old, ...nextResults }));
+      setErrors(nextErrors);
+    } finally { setLoading(""); }
   }
+
+  const inspected = Object.values(results);
+  const curveCount = inspected.filter((item) => item.classification === "ammora-v4-registered-curve").length;
+  const erc20Count = inspected.filter((item) => item.classification === "erc20-compatible").length;
+  const eoaCount = inspected.filter((item) => item.classification === "externally-owned-account").length;
 
   function renderResult(result: ReadResult) {
     return <div className="contract-watch-result">
@@ -83,6 +89,13 @@ export default function ContractWatchlist() {
         <div><div className="eyebrow"><span className="eyebrow-line" /> OWNER & CONTRACTS</div><h2>Contract watchlist</h2><p>Identifikasi alamat, standar, dan relasi factory melalui pembacaan onchain read-only di GIWA Sepolia.</p></div>
         <div className="contract-watch-actions"><span className="read-only-pill"><ShieldCheck size={13} /> READ ONLY</span><button className="secondary-button" onClick={inspectAll} disabled={Boolean(loading)}><Search size={13} /> {loading === "ALL" ? "Checking all…" : "Inspect all"}</button></div>
       </div>
+      {inspected.length > 0 && <div className="contract-watch-summary" aria-live="polite">
+        <div><span>INSPECTED</span><b>{inspected.length} / 4</b></div>
+        <div><span>REGISTERED CURVES</span><b>{curveCount}</b></div>
+        <div><span>ERC-20 COMPATIBLE</span><b>{erc20Count}</b></div>
+        <div><span>EOA / NO BYTECODE</span><b>{eoaCount}</b></div>
+        {Object.keys(errors).length > 0 && <div className="summary-errors"><span>FAILED CHECKS</span><b>{Object.keys(errors).length}</b></div>}
+      </div>}
       <div className="owner-card"><span>OWNER ADDRESS · USER-PROVIDED LABEL</span><code>{owner}</code><div className="contract-watch-owner-actions"><button className="secondary-button" onClick={() => inspect(owner)} disabled={Boolean(loading)}><Search size={13} /> {loading === owner || loading === "ALL" ? "Checking…" : "Inspect address"}</button><a href={`https://sepolia-explorer.giwa.io/address/${owner}`} target="_blank" rel="noreferrer">Open explorer <ExternalLink size={12} /></a></div>{errors[owner] && <p className="wallet-error" role="alert">{errors[owner]}</p>}{results[owner] && renderResult(results[owner])}</div>
       <div className="contract-watch-list">
         {contracts.map((address, index) => {
@@ -94,7 +107,7 @@ export default function ContractWatchlist() {
           </article>;
         })}
       </div>
-      <p className="config-footnote">Label owner berasal dari informasi yang diberikan, bukan hasil verifikasi onchain. EOA hanya menunjukkan tidak ada bytecode pada snapshot; hal itu tidak membuktikan bahwa alamat memiliki kontrak lain. Pemeriksaan ini tidak membuktikan source verification, audit, atau keamanan.</p>
+      <p className="config-footnote">Ringkasan menghitung hasil inspeksi yang berhasil dimuat. Label owner berasal dari informasi yang diberikan, bukan hasil verifikasi kepemilikan. EOA hanya menunjukkan tidak ada bytecode pada snapshot; hal itu tidak membuktikan bahwa alamat memiliki kontrak lain. Pemeriksaan ini tidak membuktikan source verification, audit, atau keamanan.</p>
     </section>
   );
 }
