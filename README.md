@@ -42,3 +42,9 @@ Wallet connection never asks for a private key or recovery phrase. Token creatio
 ## Validation
 
 Run `npm run typecheck` and `npm run build` before deployment. GitHub Actions runs both checks on pushes and pull requests.
+
+## Ammora deployment verification (read-only)
+
+Install dependencies, then run `npm run verify:ammora` to authenticate the selected GIWA Sepolia auto-route SDK deployment against the reviewed runtime-code hash pins and Explorer source-verification checks. Run `npm run configs:ammora` to list the first 10 immutable Configs at the same SDK-reviewed finalized snapshot after verifying the V4 core. These commands make no wallet requests and send no transactions. Config 6 is quarantined by the readiness guidance; Config 10 is only a test observation and is not an automatic replacement. A Config must be reviewed for its full economics and derived Graduation reserves before any launch use. The public RPC may rate-limit reads; set `AMMORA_RPC_URL` to a dedicated GIWA Sepolia endpoint if needed.
+
+The runtime-pin snapshot is copied from Ammora's published SDK 0.3.9 example source and carries its provenance metadata. Re-check the source pin and SDK deployment identity whenever the SDK or deployment generation changes.
